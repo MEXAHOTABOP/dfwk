@@ -34,6 +34,12 @@
         })
       ];
     };
+
+    updateWikiScript = pkgs.writeShellScript "update-wiki" ''
+      export PATH="${pkgs.lib.makeBinPath [ pkgs.nix pkgs.nix-prefetch-scripts pkgs.git ]}:$PATH"
+      cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+      exec ${pkgs.python3.withPackages (ps: with ps; [ requests packaging ])}/bin/python3 ${./pkgs/mediawiki/update-wiki.py} "$@"
+    '';
   in {
     dfwkSystem = nixpkgs.lib.nixosSystem {
       inherit system;
@@ -57,6 +63,11 @@
           ];
     };
 
+    # Bump MediaWiki core + extension pins (see pkgs/mediawiki/update-wiki.py).
+    apps.${system}.update-wiki = {
+      type = "app";
+      program = "${updateWikiScript}";
+    };
 
     deploy.nodes.dfwk = {
       hostname = "dfwk.w1l.ru";

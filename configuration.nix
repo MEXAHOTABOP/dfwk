@@ -3,6 +3,7 @@
   boot = {
     isContainer = true;
     loader.initScript.enable = true;
+    kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
   };
 
   time.timeZone = "Europe/Moscow";

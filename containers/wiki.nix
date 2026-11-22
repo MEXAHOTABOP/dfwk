@@ -34,21 +34,26 @@ in {
         #HTMLets = null; # deprecated
         #FancyBoxThumbs = null; # deprecated replaced with MultimediaViewer
 
-        CharInsert = pkgs.fetchzip { # https://www.mediawiki.org/wiki/Extension:CharInsert
-          url = "https://extdist.wmflabs.org/dist/extensions/CharInsert-REL1_43-7c3865c.tar.gz";
-          sha256 = "05p38pxx4p17jbkcyw8mpvkgakl3947zpfh37xml5a493zpxhkxy";
+        # WMF extensions are fetchgit-pinned to Gerrit REL1_43 heads: extdist
+        CharInsert = pkgs.fetchgit { # https://www.mediawiki.org/wiki/Extension:CharInsert
+          url = "https://gerrit.wikimedia.org/r/mediawiki/extensions/CharInsert.git";
+          rev = "faf520b1e394c319c776450aad2bc859e3de3d5a";
+          sha256 = "sha256-+7TM1nHSxyRUQZkyl1JwnKREvMoH2SmYXeYzsbukvKY=";
         };
-        RegexFunctions = pkgs.fetchzip { # https://www.mediawiki.org/wiki/Extension:RegexFunctions
-          url = "https://extdist.wmflabs.org/dist/extensions/RegexFunctions-REL1_43-6d2eef5.tar.gz";
-          sha256 = "0s7id7j1g0xyy3b0b89kcas95vi7kz1xjmnkw5hx5lfy725jia02";
+        RegexFunctions = pkgs.fetchgit { # https://www.mediawiki.org/wiki/Extension:RegexFunctions
+          url = "https://gerrit.wikimedia.org/r/mediawiki/extensions/RegexFunctions.git";
+          rev = "b924a8c297bc01ca941d6a6a29e3a7d6ce29f714";
+          sha256 = "sha256-gN0HLWc80eBAfuJGZi27hmsXKVVQJv0p0bnHPV2FHrE=";
         };
-        Variables = pkgs.fetchzip { # https://www.mediawiki.org/wiki/Extension:Variables
-          url = "https://extdist.wmflabs.org/dist/extensions/Variables-REL1_43-b9c1815.tar.gz";
-          sha256 = "1179pr5lvd5c1bf1k2z169z530ihjy177zy84xxbyppia67jg9z5";
+        Variables = pkgs.fetchgit { # https://www.mediawiki.org/wiki/Extension:Variables
+          url = "https://gerrit.wikimedia.org/r/mediawiki/extensions/Variables.git";
+          rev = "77ecc7e0c0c50fa639d3d1ab9bf1c5d147b882b0";
+          sha256 = "sha256-EDgN0R01plQTW3oI5B617eUJjOF1u4A5LFAv+uHsPnY=";
         };
-        SimpleBatchUpload = pkgs.fetchzip { # https://www.mediawiki.org/wiki/Extension:SimpleBatchUpload
-          url = "https://github.com/ProfessionalWiki/SimpleBatchUpload/archive/refs/tags/3.0.2.zip";
-          sha256 = "1ih9lkkvxn4wq35vpw7xsn630wiy5ra4xvnwgpm415wmvz45dkcm";
+        SimpleBatchUpload = pkgs.fetchgit { # https://www.mediawiki.org/wiki/Extension:SimpleBatchUpload update: release
+          url = "https://github.com/ProfessionalWiki/SimpleBatchUpload.git";
+          rev = "a4d7e419a08688fa27922144903505d3598988af";
+          sha256 = "sha256-ktU2zj34fMicVDJPORtOb0632s708BBAJdMxed6NjZE=";
         };
         DFRawFunctions = pkgs.fetchgit { # fetchFromGitHub give unexpected results that cause using of cached revision regardless sha256 and rev, im waste a lot of time to debug it
           url = "https://github.com/MEXAHOTABOP/DFRawFunctions.git";
@@ -61,18 +66,20 @@ in {
           sha256 = "sha256-Hr83mCJjeFG5Wu47V1b2utip0Yh9Ck+HERQ11TqQNwg=";
           fetchSubmodules = true;
         };
-        Nuke = pkgs.fetchzip { # https://www.mediawiki.org/wiki/Extension:Nuke
-          url = "https://extdist.wmflabs.org/dist/extensions/Nuke-REL1_43-a2927d2.tar.gz";
-          sha256 = "05478mvds180czw7x0rlh51sxvli2wsp1a2jrgh7dagplj6by2fy";
+        Nuke = pkgs.fetchgit { # https://www.mediawiki.org/wiki/Extension:Nuke
+          url = "https://gerrit.wikimedia.org/r/mediawiki/extensions/Nuke.git";
+          rev = "1250e9e72e3168175ec810f5e7e33f54652e9353";
+          sha256 = "sha256-jVkMTXsepl5q6EgDKlE5hqJBE1d4o6F357DLXxn4Ywo=";
         };
-        CodeMirror = pkgs.fetchzip { # https://www.mediawiki.org/wiki/Extension:CodeMirror
-          url = "https://extdist.wmflabs.org/dist/extensions/CodeMirror-REL1_43-0096f3b.tar.gz";
-          sha256 = "0ii7rma4zy1yfjbyi7pgvqnafz2iglc26khzdxy03lvw8qv5i79y";
+        CodeMirror = pkgs.fetchgit { # https://www.mediawiki.org/wiki/Extension:CodeMirror
+          url = "https://gerrit.wikimedia.org/r/mediawiki/extensions/CodeMirror.git";
+          rev = "e72eb51834ddda37b82847479eff9a2aa4386b4d";
+          sha256 = "sha256-HBxK44si6WLPaFnU6Xx1YqsVL/T0ZY53EOUQostXYJQ=";
         };
         CrawlerProtection = pkgs.fetchgit { # https://www.mediawiki.org/wiki/Extension:CrawlerProtection
           url = "https://github.com/mywikis/CrawlerProtection.git";
-          rev = "703b6abbf76db5b7f6d4da6305f5e50a363d8118";
-          sha256 = "sha256-4lyGfS4YY+fkfDuiYfKSI5perbTz1h1wqifpoUZKs5Y=";
+          rev = "973b976bf8b3695fac9c1eb1d6017e2c706bba62";
+          sha256 = "sha256-86rZOFVVEXkKhogig9B+9Oqaz7I79M4VpeCK1D0LCOQ=";
         };
       };
 
