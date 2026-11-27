@@ -31,6 +31,7 @@ in {
         CodeEditor = null;
         MultimediaViewer = null;
         SyntaxHighlight_GeSHi = null;
+        ReplaceText = null;
         #HTMLets = null; # deprecated
         #FancyBoxThumbs = null; # deprecated replaced with MultimediaViewer
 
