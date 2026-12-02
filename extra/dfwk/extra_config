@@ -126,3 +126,6 @@ $wgUseCdn = true;
 $wgCdnMaxAge = 300;
 $wgCdnServers = [ '192.168.250.1:1080' ];
 $wgInternalServer = 'http://dfwk.ru';
+
+$wgCrawlerProtectedSpecialPages = [ 'mobilediff', 'recentchangeslinked', 'whatlinkshere', 'recentchanges' ];
+$wgCrawlerProtectedApiModules = [ 'compare', 'parse', 'revisions', 'recentchanges', 'backlinks' ];
