@@ -67,6 +67,15 @@
       ensureDatabases = [ "dfst" ];
     };
 
+    umami = {
+      enable = true;
+      settings = {
+        APP_SECRET_FILE = "/sites/umami_app_secret";
+        BASE_PATH = "/statistics";
+        DISABLE_TELEMETRY = true;
+      };
+    };
+
     mysql = {
       enable = true;
       package = pkgs.mariadb;
@@ -152,6 +161,10 @@
             tryFiles = "/favicon.ico =404";
             extraConfig = "expires 60d;";
           };
+
+          # Umami lives under /statistics (BASE_PATH); proxy_pass keeps the prefix.
+          locations."= /statistics" = { proxyPass = "http://127.0.0.1:3000"; };
+          locations."^~ /statistics/" = { proxyPass = "http://127.0.0.1:3000"; };
 
           # NOTE: MediaWiki never purges /images or /skins|resources|extensions (their
           # URLs stay the same across re-uploads and across wiki updates). After a
@@ -305,7 +318,7 @@
 
     postgresqlBackup = {
       enable = true;
-      databases = [ "dfst" ];
+      databases = [ "dfst" "umami" ];
       location = "/sites/postgre_backup";
     };
 

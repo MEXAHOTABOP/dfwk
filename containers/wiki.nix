@@ -73,6 +73,11 @@ in {
           rev = "973b976bf8b3695fac9c1eb1d6017e2c706bba62";
           sha256 = "sha256-86rZOFVVEXkKhogig9B+9Oqaz7I79M4VpeCK1D0LCOQ=";
         };
+        UmamiAnalytics = pkgs.fetchgit { # https://www.mediawiki.org/wiki/Extension:UmamiAnalytics
+          url = "https://gerrit.wikimedia.org/r/mediawiki/extensions/UmamiAnalytics.git";
+          rev = "4bfdaae8889bf41101a7dbdf37147f7138d8d25f";
+          sha256 = "sha256-yQ9h4mNrduh+wsfU8LwGQZC8KsCJZ4Oiq6MqYDfrVvE=";
+        };
       };
 
       database = {
