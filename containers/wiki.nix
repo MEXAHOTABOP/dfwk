@@ -102,15 +102,17 @@ in {
     };
     phpfpm = {
       phpPackage = wiki-php.withExtensions ({ enabled, all }: enabled ++ [ all.apcu ]);
-      phpOptions = ''
-        session.upload_progress.enabled = Off
-      '';
+      phpOptions = { "session.upload_progress.enabled" = "Off"; };
     };
   };
+
+  # Host nginx reads /sites/dfwk.ru/images directly; keep uploads readable.
+  systemd.services."phpfpm-dfwk-mediawiki".serviceConfig.UMask = lib.mkForce "0022";
+
   environment.systemPackages = with pkgs; [ 
     python3 # needed for SyntaxHighlight_GeSHi
   ];
 
 
-  system.stateVersion = "22.05";
+  system.stateVersion = "26.11";
 }

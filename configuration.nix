@@ -2,6 +2,7 @@
 {
   boot = {
     isContainer = true;
+    isNspawnContainer = true;
     loader.initScript.enable = true;
     kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
   };
@@ -475,8 +476,8 @@
   };
 
   systemd.services."container@dfst" = {
-    after = [ "postgresql.service" ];
-    requires = [ "postgresql.service" ];
+    after = [ "postgresql.target" ];
+    requires = [ "postgresql.target" ];
   };
 
   nix = {
@@ -497,5 +498,5 @@
     restic
   ];
 
-   system.stateVersion = "22.05";
+   system.stateVersion = "26.11";
 }

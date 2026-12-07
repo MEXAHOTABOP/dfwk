@@ -19,9 +19,7 @@ in {
         "pm.max_spare_servers" = 4;
         "pm.max_requests" = 500;
       };
-      phpOptions = ''
-        session.upload_progress.enabled = Off
-      '';
+      phpOptions = { "session.upload_progress.enabled" = "Off"; };
     };
 
     httpd = {
@@ -57,5 +55,5 @@ in {
       "d '${siteDir}' 0750 ${user} ${group} - -"
   ];
 
-  system.stateVersion = "22.05";
+  system.stateVersion = "26.11";
 }
