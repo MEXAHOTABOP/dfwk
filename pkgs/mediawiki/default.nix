@@ -2,15 +2,15 @@
 
 stdenv.mkDerivation rec {
   pname = "mediawiki";
-  version = "1.43.12"; # update no more then on 2 lts releases at time https://www.mediawiki.org/wiki/Manual:Upgrading https://www.mediawiki.org/wiki/Release_notes
+  version = "1.47.0"; # update no more then on 2 lts releases at time https://www.mediawiki.org/wiki/Manual:Upgrading https://www.mediawiki.org/wiki/Release_notes
 
   src = with lib; fetchurl {
     url = "https://releases.wikimedia.org/mediawiki/${versions.majorMinor version}/${pname}-${version}.tar.gz";
-    sha256 = "sha256-/ytDYUJaBjToviHG+mUxuWu5a3tMKRl5kI2YsdpZ3ZA=";
+    sha256 = "sha256-KLSyIyTjEEvwZt681ZyoHH1IZkTJqojnRpNqdQlyKHk=";
   };
 
   prePatch = ''
-    sed -i 's|$vars = Installer::getExistingLocalSettings();|$vars = null;|' includes/installer/CliInstaller.php
+    sed -i 's|$vars = Installer::getExistingLocalSettings();|$vars = null;|' includes/Installer/CliInstaller.php
   '';
 
   phpConfig = writeText "LocalSettings.php" ''

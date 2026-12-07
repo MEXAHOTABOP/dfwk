@@ -20,9 +20,7 @@ $wgGroupPermissions['bureaucrat']['rollback'] = true;
 $wgGroupPermissions['bureaucrat']['deletedtext'] = true;
 $wgGroupPermissions['bureaucrat']['deletedhistory'] = true;
 
-$wgShowIPinHeader = false;
 $wgEnableSidebarCache = true;
-$wgEnableParserCache = true;
 $wgCookieExpiration = 2592000;
 
 $wgArticlePath = "/$1";
@@ -120,8 +118,6 @@ $wgSimpleBatchUploadMaxFilesPerBatch = [
 	'bureaucrat' => 1000,
 ];
 
-$wgUseLegacyMediaStyles = true; # required by floatright style 
-
 $wgUseCdn = true;
 $wgCdnMaxAge = 300;
 $wgCdnServers = [ '192.168.250.1:1080' ];
@@ -129,3 +125,6 @@ $wgInternalServer = 'http://dfwk.ru';
 
 $wgCrawlerProtectedSpecialPages = [ 'mobilediff', 'recentchangeslinked', 'whatlinkshere', 'recentchanges' ];
 $wgCrawlerProtectedApiModules = [ 'compare', 'parse', 'revisions', 'recentchanges', 'backlinks' ];
+
+// needed for Variables (#var), RegexFunctions (#rmatch), DFRawFunctions (#df_*)
+$wgUseParsoidParser = false; 

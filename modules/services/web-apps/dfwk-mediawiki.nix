@@ -134,7 +134,6 @@ let
       $wgUseImageMagick = true;
       $wgImageMagickConvertCommand = "${pkgs.imagemagick}/bin/convert";
       $wgFileExtensions[] = "svg";
-      $wgAllowTitlesInSVG = true;
       $wgSVGConverterPath = "${pkgs.imagemagick}/bin/";
 
 
@@ -146,11 +145,6 @@ let
       # about this MediaWiki instance. The Wikimedia Foundation shares this data
       # with MediaWiki developers to help guide future development efforts.
       $wgPingback = false;
-
-      ## If you use ImageMagick (or any other shell command) on a
-      ## Linux server, this will need to be set to the name of an
-      ## available UTF-8 locale
-      $wgShellLocale = "C.UTF-8";
 
       ## Set $wgCacheDirectory to a writable directory on the web server
       ## to make your wiki go slightly faster. The directory should not
