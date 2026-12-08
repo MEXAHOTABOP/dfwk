@@ -33,6 +33,7 @@ in {
         MultimediaViewer = null;
         SyntaxHighlight_GeSHi = null;
         ReplaceText = null;
+        Scribunto = null; 
         #HTMLets = null; # deprecated
         #FancyBoxThumbs = null; # deprecated replaced with MultimediaViewer
 
@@ -97,7 +98,7 @@ in {
 
     };
     phpfpm = {
-      phpPackage = wiki-php.withExtensions ({ enabled, all }: enabled ++ [ all.apcu ]);
+      phpPackage = wiki-php.withExtensions ({ enabled, all }: enabled ++ [ all.apcu all.luasandbox ]);
       phpOptions = { "session.upload_progress.enabled" = "Off"; };
     };
   };
