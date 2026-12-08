@@ -20,6 +20,15 @@
         (final: prev:{
           cs-openresty-bouncer = prev.callPackage ./pkgs/cs-openresty-bouncer { };
           dfst = dfstPkg;
+          # is-localhost-ip bind()s to the client IP; net.ipv4.ip_nonlocal_bind
+          # makes every IPv4 "local", so Umami would store no country.
+          umami = prev.umami.overrideAttrs (old: {
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace src/lib/detect.ts \
+                --replace-fail 'return await isLocalhost(ip);' 'return ipaddr.parse(ip).range() !== "unicast";' \
+                --replace-fail 'const ip = payload?.ip || getIpAddress(request.headers);' 'const ip = getIpAddress(request.headers) ?? "";'
+            '';
+          });
           openresty = (prev.openresty.override {
             modules = [ nixpkgs.legacyPackages.${system}.nginxModules.cache-purge ];
           }).overrideAttrs (finalAttrs: previousAttrs: {

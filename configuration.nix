@@ -72,6 +72,8 @@
       settings = {
         APP_SECRET_FILE = "/sites/umami_app_secret";
         BASE_PATH = "/statistics";
+        CLIENT_IP_HEADER = "x-real-ip";
+        SKIP_LOCATION_HEADERS = "1";
         DISABLE_TELEMETRY = true;
       };
     };
