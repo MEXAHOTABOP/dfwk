@@ -126,9 +126,6 @@ $wgInternalServer = 'http://dfwk.ru';
 $wgCrawlerProtectedSpecialPages = [ 'mobilediff', 'recentchangeslinked', 'whatlinkshere', 'recentchanges' ];
 $wgCrawlerProtectedApiModules = [ 'compare', 'parse', 'revisions', 'recentchanges', 'backlinks' ];
 
-// needed for Variables (#var), RegexFunctions (#rmatch), DFRawFunctions (#df_*)
-$wgUseParsoidParser = false;
-
 $wgUmamiAnalyticsScriptUrl = "https://dfwk.ru/statistics/script.js";
 $wgUmamiAnalyticsHostUrl = "https://dfwk.ru/statistics";
 $wgUmamiAnalyticsWebsiteId = "eb064117-268f-486b-846c-b2604c7b584d";
