@@ -8,7 +8,7 @@ in {
   services = {
     phpfpm.pools.forum = {
       inherit user group;
-      phpPackage = pkgs.php56.withExtensions ({ enabled, all }: enabled ++ [ (all.apcu.overrideAttrs (old: { patches = [ ]; })) ]); # https://github.com/fossar/nix-phps/issues/541
+      phpPackage = pkgs.php84.withExtensions ({ enabled, all }: enabled ++ [ all.apcu ]);
       settings =  {
         "listen.owner" = config.services.httpd.user;
         "listen.group" = config.services.httpd.group;
@@ -19,7 +19,7 @@ in {
         "pm.max_spare_servers" = 4;
         "pm.max_requests" = 500;
       };
-      phpOptions = { "session.upload_progress.enabled" = "Off"; };
+      phpOptions = { };
     };
 
     httpd = {
