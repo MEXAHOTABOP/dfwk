@@ -14,6 +14,11 @@ let
   cacheDir = "/var/cache/mediawiki";
   stateDir = "/var/lib/mediawiki";
 
+  toolsPath = pkgs.symlinkJoin {
+    name = "mediawiki-path";
+    paths = cfg.path;
+  };
+
   pkg = pkgs.stdenv.mkDerivation rec {
     pname = "dfwk-mediawiki-full";
     version = src.version;
@@ -23,32 +28,57 @@ let
       mkdir -p $out
       cp -r * $out/
 
-      rm -rf $out/share/mediawiki/skins/*
-      rm -rf $out/share/mediawiki/extensions/*
+      substituteInPlace $out/share/mediawiki/includes/config-schema.php \
+        --replace-fail "/usr/bin/" "${toolsPath}/bin/" \
+        --replace-fail "\$path/" "${toolsPath}/bin/"
 
+      # try removing directories before symlinking to allow overwriting any builtin extension or skin
       ${concatStringsSep "\n" (mapAttrsToList (k: v: ''
+        rm -rf $out/share/mediawiki/skins/${k}
         ln -s ${v} $out/share/mediawiki/skins/${k}
       '') cfg.skins)}
 
       ${concatStringsSep "\n" (mapAttrsToList (k: v: ''
+        rm -rf $out/share/mediawiki/extensions/${k}
         ln -s ${if v != null then v else "$src/share/mediawiki/extensions/${k}"} $out/share/mediawiki/extensions/${k}
       '') cfg.extensions)}
     '';
   };
 
   mediawikiScripts = pkgs.runCommand "mediawiki-scripts" {
-    buildInputs = [ pkgs.makeWrapper ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
     preferLocalBuild = true;
   } ''
     mkdir -p $out/bin
-    for i in changePassword.php createAndPromote.php userOptions.php edit.php nukePage.php update.php; do
-      makeWrapper ${cfg.php}/bin/php $out/bin/mediawiki-$(basename $i .php) \
-        --set MEDIAWIKI_CONFIG ${mediawikiConfig} \
-        --add-flags ${pkg}/share/mediawiki/maintenance/$i
+    makeWrapper ${cfg.php}/bin/php $out/bin/mediawiki-maintenance \
+      --set MEDIAWIKI_CONFIG ${mediawikiConfig} \
+      --add-flags ${pkg}/share/mediawiki/maintenance/run.php
+
+    for i in changePassword createAndPromote deleteUserEmail renameUser resetUserEmail userOptions edit nukePage update importDump run; do
+      script="$out/bin/mediawiki-$i"
+    cat <<'EOF' >"$script"
+    #!${pkgs.runtimeShell}
+    become=(exec)
+    if [[ "$(id -u)" != ${user} ]]; then
+      become=(exec /run/wrappers/bin/sudo -u ${user} --)
+    fi
+    "${"$"}{become[@]}" ${placeholder "out"}/bin/mediawiki-maintenance \
+    EOF
+      if [[ "$i" != "run" ]]; then
+        echo "  ${pkg}/share/mediawiki/maintenance/$i.php \"\$@\"" >>"$script"
+      else
+        echo "  ${pkg}/share/mediawiki/maintenance/\$1.php \"\''${@:2}\"" >>"$script"
+      fi
+      chmod +x "$script"
     done
   '';
 
-  mediawikiConfig = pkgs.writeText "LocalSettings.php" ''
+  mediawikiConfig = pkgs.writeTextFile {
+    name = "LocalSettings.php";
+    checkPhase = ''
+      ${cfg.php}/bin/php --syntax-check "$target"
+    '';
+    text = ''
     <?php
       # Protect against web entry
       if ( !defined( 'MEDIAWIKI' ) ) {
@@ -132,9 +162,7 @@ let
       ''}
 
       $wgUseImageMagick = true;
-      $wgImageMagickConvertCommand = "${pkgs.imagemagick}/bin/convert";
       $wgFileExtensions[] = "svg";
-      $wgSVGConverterPath = "${pkgs.imagemagick}/bin/";
 
 
 
@@ -167,10 +195,6 @@ let
       $wgRightsText = "";
       $wgRightsIcon = "";
 
-      # Path to the GNU diff3 utility. Used for conflict resolution.
-      $wgDiff = "${pkgs.diffutils}/bin/diff";
-      $wgDiff3 = "${pkgs.diffutils}/bin/diff3";
-
       # Enabled skins.
       ${concatStringsSep "\n" (mapAttrsToList (k: v: "wfLoadSkin('${k}');") cfg.skins)}
 
@@ -182,7 +206,8 @@ let
       # Add more configuration options below.
 
       ${cfg.extraConfig}
-  '';
+    '';
+  };
 
 in
 {
@@ -264,6 +289,13 @@ in
           This directory is used for uploads of pictures. The directory passed here is automatically
           created and permissions adjusted as required.
         '';
+      };
+
+      path = mkOption {
+        type = types.listOf types.package;
+        defaultText = literalExpression "with pkgs; [ diffutils imagemagick ]";
+        example = literalExpression "with pkgs; [ librsvg ]";
+        description = "Extra packages to add to the PATH of phpfpm-pool.";
       };
 
       skins = mkOption {
@@ -465,6 +497,10 @@ in
   # implementation
   config = mkIf cfg.enable {
 
+    services.dfwk-mediawiki.path = with pkgs; [
+      diffutils
+      imagemagick
+    ];
     services.dfwk-mediawiki.skins = {
       MonoBook = "${cfg.package}/share/mediawiki/skins/MonoBook";
       Timeless = "${cfg.package}/share/mediawiki/skins/Timeless";
@@ -522,7 +558,7 @@ in
       wantedBy = [ "multi-user.target" ];
       before = [ "phpfpm-dfwk-mediawiki.service" ];
       script = ''
-        ${cfg.php}/bin/php ${pkg}/share/mediawiki/maintenance/run.php update --conf ${mediawikiConfig} --quick
+        ${cfg.php}/bin/php ${pkg}/share/mediawiki/maintenance/update.php --conf ${mediawikiConfig} --quick --skip-external-dependencies
       '';
 
       serviceConfig = {
