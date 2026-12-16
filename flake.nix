@@ -19,6 +19,7 @@
         legacy-php.overlays.default
         (final: prev:{
           cs-openresty-bouncer = prev.callPackage ./pkgs/cs-openresty-bouncer { };
+          sriracha = prev.callPackage ./pkgs/sriracha { };
           dfst = dfstPkg;
           # is-localhost-ip bind()s to the client IP; net.ipv4.ip_nonlocal_bind
           # makes every IPv4 "local", so Umami would store no country.

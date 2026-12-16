@@ -25,6 +25,20 @@
     ];
   };
 
+  # uid must match the container's schuck user (modules/services/web-apps/sriracha.nix)
+  users.groups.schuck = { };
+  users.users.schuck = {
+    uid = 1012;
+    group = "schuck";
+    isSystemUser = true;
+  };
+
+  systemd.tmpfiles.rules = [
+    # 0711: nginx must traverse; config.yml stays 0600.
+    "d /sites/schuck 0711 schuck schuck - -"
+    "d /sites/schuck/public 0755 schuck schuck - -"
+  ];
+
   # uid must match the container's dfst user (modules/services/web-apps/dfst.nix)
   users.groups.dfst = { };
   users.users.dfst = {
@@ -63,8 +77,11 @@
     
     postgresql = {
       enable = true;
-      ensureUsers = [ { name = "dfst"; ensureDBOwnership = true; } ];
-      ensureDatabases = [ "dfst" ];
+      ensureUsers = [
+        { name = "dfst"; ensureDBOwnership = true; }
+        { name = "schuck"; ensureDBOwnership = true; }
+      ];
+      ensureDatabases = [ "dfst" "schuck" ];
     };
 
     umami = {
@@ -117,6 +134,19 @@
         resolver local=on ipv6=off;
         include ${pkgs.cs-openresty-bouncer}/openresty/crowdsec_openresty.conf;
 
+        types {
+          application/x-7z-compressed 7z;
+          audio/webm weba;
+        }
+
+        map $uri $sriracha_cache {
+          default                      "public, no-cache";
+          "~^/banner/"                 "public, max-age=300";
+          "~^/captcha/"                "public, max-age=1209600, immutable";
+          "~^/[^/]+/(?:src|thumb)/"    "public, max-age=1209600, immutable";
+          "~^/static/"                 "public, max-age=3600";
+        }
+
         map $http_cookie        $pagecache_has_cookie { ""      0; default 1; }
         map $is_args            $pagecache_has_args   { ""      0; default 1; }
         map $http_authorization $pagecache_has_auth   { ""      0; default 1; }
@@ -145,6 +175,37 @@
           proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
           proxy_cache_background_update on;
         '';
+
+        srirachaLocations = let
+          robotsTxt = pkgs.writeText "chuck-robots.txt" ''
+            User-agent: *
+            Disallow: /sriracha
+          '';
+        in {
+          "= /robots.txt" = {
+            alias = "${robotsTxt}";
+            extraConfig = "default_type text/plain;";
+          };
+          "= /" = {
+            return = "302 /df/";
+          };
+          "^~ /sriracha" = {
+            proxyPass = "http://192.168.250.6:8080";
+            extraConfig = ''
+              proxy_http_version 2;
+              client_max_body_size 10m;
+            '';
+          };
+          "/static/" = {
+            alias = "${pkgs.sriracha}/share/sriracha/static/";
+            extraConfig = "add_header Cache-Control $sriracha_cache;";
+          };
+          "/" = {
+            root = "/sites/schuck/public";
+            tryFiles = "$uri $uri/index.html =404";
+            extraConfig = "add_header Cache-Control $sriracha_cache;";
+          };
+        };
       in {
         "dfwk.ru" = let
           pageCacheKey = "wiki$uri$is_args$args";
@@ -224,7 +285,7 @@
           };
         };
 
-        "chuck.dfwk.ru" = {
+        "chuck.dfwk.w1l.ru" = {
           enableACME = true;
           forceSSL = true;
 
@@ -243,6 +304,13 @@
           '';
         };
 
+        "chuck.dfwk.ru" = {
+          enableACME = true;
+          forceSSL = true;
+
+          locations = srirachaLocations;
+        };
+
         "forum.dfwk.ru" = {
           enableACME = true;
           forceSSL = true;
@@ -255,11 +323,6 @@
           locations."/" = {
             proxyPass = "http://192.168.250.4:80";
           };
-          extraConfig = ''
-            if ($http_content_type ~* "multipart") {
-                return 403;
-            }
-          '';
         };
 
         "dfst.w1l.ru" = {
@@ -320,7 +383,7 @@
 
     postgresqlBackup = {
       enable = true;
-      databases = [ "dfst" "umami" ];
+      databases = [ "dfst" "umami" "schuck" ];
       location = "/sites/postgre_backup";
     };
 
@@ -347,12 +410,31 @@
           {
             appsec_configs = [
               "crowdsecurity/appsec-default"
+              "dfwk/sriracha-report-challenge"
             ];
             labels = {
               type = "appsec";
             };
             listen_addr = "127.0.0.1:7422";
             source = "appsec";
+          }
+        ];
+
+        appsecConfigs = [
+          {
+            name = "dfwk/sriracha-report-challenge";
+            inband = {
+              post_eval = [
+                {
+                  filter = ''
+                    req.Host startsWith "chuck.dfwk.ru" &&
+                    req.URL.Path in ["/sriracha/", "/sriracha"] &&
+                    req.URL.RawQuery contains "action=report"
+                  '';
+                  apply = [ "SendChallenge()" ];
+                }
+              ];
+            };
           }
         ];
 
@@ -488,11 +570,31 @@
       localAddress = "192.168.250.5";
     };
 
+    schuck = {
+      config = import ./containers/sriracha.nix { inherit system pkgs; };
+      autoStart = true;
+      ephemeral = true;
+      bindMounts = {
+        "/data"           = { hostPath = "/sites/schuck"; isReadOnly = false; };
+        "/run/postgresql" = { hostPath = "/run/postgresql"; };
+      };
+
+      privateNetwork = true;
+      hostAddress = "192.168.250.1";
+      localAddress = "192.168.250.6";
+    };
+
   };
 
   systemd.services."container@dfst" = {
     after = [ "postgresql.target" ];
     requires = [ "postgresql.target" ];
+  };
+
+  systemd.services."container@schuck" = {
+    after = [ "postgresql.target" ];
+    requires = [ "postgresql.target" ];
+    partOf = [ "postgresql.service" ];
   };
 
   nix = {
