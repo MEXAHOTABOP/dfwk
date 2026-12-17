@@ -424,14 +424,17 @@
           {
             name = "dfwk/sriracha-report-challenge";
             inband = {
-              post_eval = [
+              pre_eval = [
                 {
                   filter = ''
                     req.Host startsWith "chuck.dfwk.ru" &&
                     req.URL.Path in ["/sriracha/", "/sriracha"] &&
                     req.URL.RawQuery contains "action=report"
                   '';
-                  apply = [ "SendChallenge()" ];
+                  apply = [
+                    ''SetRemediation("captcha")''
+                    ''DropRequest("report requires captcha")''
+                  ];
                 }
               ];
             };
