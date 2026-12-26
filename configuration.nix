@@ -411,6 +411,7 @@
             appsec_configs = [
               "crowdsecurity/appsec-default"
               "dfwk/sriracha-report-challenge"
+              "dfwk/wiki-createaccount-challenge"
             ];
             labels = {
               type = "appsec";
@@ -434,6 +435,29 @@
                   apply = [
                     ''SetRemediation("captcha")''
                     ''DropRequest("report requires captcha")''
+                  ];
+                }
+              ];
+            };
+          }
+          {
+            name = "dfwk/wiki-createaccount-challenge";
+            inband = {
+              pre_eval = [
+                {
+                  filter = ''
+                    lower(req.Host) in ["dfwk.ru", "www.dfwk.ru"] &&
+                    (
+                      (
+                        lower(req.URL.Path) == "/index.php" &&
+                        lower(req.URL.RawQuery) contains "createaccount"
+                      ) ||
+                      lower(req.URL.Path) == "/special:createaccount"
+                    )
+                  '';
+                  apply = [
+                    ''SetRemediation("captcha")''
+                    ''DropRequest("account creation requires captcha")''
                   ];
                 }
               ];
