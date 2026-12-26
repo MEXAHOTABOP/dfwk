@@ -30,6 +30,7 @@ in {
         WikiEditor = null;
         CodeEditor = null;
         CodeMirror = null;
+        CheckUser = null;
         MultimediaViewer = null;
         SyntaxHighlight_GeSHi = null;
         ReplaceText = null;
