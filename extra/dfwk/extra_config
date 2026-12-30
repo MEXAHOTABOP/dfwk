@@ -123,8 +123,14 @@ $wgCdnMaxAge = 300;
 $wgCdnServers = [ '192.168.250.1:1080' ];
 $wgInternalServer = 'http://dfwk.ru';
 
-$wgCrawlerProtectedSpecialPages = [ 'mobilediff', 'recentchangeslinked', 'whatlinkshere', 'recentchanges' ];
-$wgCrawlerProtectedApiModules = [ 'compare', 'parse', 'revisions', 'recentchanges', 'backlinks' ];
+$wgCrawlerProtectedSpecialPages = [
+	'mobilediff', 'recentchangeslinked', 'whatlinkshere', 'recentchanges', 'log', 'listusers',
+];
+$wgCrawlerProtectedApiModules = [
+	'compare', 'parse', 'revisions', 'recentchanges', 'backlinks',
+	'logevents', 'allusers', 'usercontribs', 'users',
+	'allimages', 'allrevisions', 'exturlusage',
+];
 
 $wgUmamiAnalyticsScriptUrl = "https://dfwk.ru/statistics/script.js";
 $wgUmamiAnalyticsHostUrl = "https://dfwk.ru/statistics";

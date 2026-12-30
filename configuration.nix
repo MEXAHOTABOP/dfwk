@@ -209,6 +209,18 @@
       in {
         "dfwk.ru" = let
           pageCacheKey = "wiki$uri$is_args$args";
+          robotsTxt = pkgs.writeText "dfwk-robots.txt" ''
+            User-agent: *
+            Disallow: /index.php?
+            Disallow: /api.php
+            Disallow: /rest.php
+            Disallow: /Special:
+            Disallow: /Служебная:
+            Disallow: /%D0%A1%D0%BB%D1%83%D0%B6%D0%B5%D0%B1%D0%BD%D0%B0%D1%8F:
+            Disallow: /*?oldid=
+            Disallow: /*?diff=
+            Disallow: /*?action=history
+          '';
         in {
           serverAliases = [ "www.dfwk.ru" ];
           enableACME = true;
@@ -218,6 +230,11 @@
           extraConfig = ''
             add_header X-Cache $upstream_cache_status always;
           '';
+
+          locations."= /robots.txt" = {
+            alias = "${robotsTxt}";
+            extraConfig = "default_type text/plain;";
+          };
 
           locations."= /favicon.ico" = {
             root = "/sites/dfwk.ru/favicon/";
@@ -448,11 +465,29 @@
                   filter = ''
                     lower(req.Host) in ["dfwk.ru", "www.dfwk.ru"] &&
                     (
-                      (
-                        lower(req.URL.Path) == "/index.php" &&
-                        lower(req.URL.RawQuery) contains "createaccount"
-                      ) ||
-                      lower(req.URL.Path) == "/special:createaccount"
+                      any(ExtractQueryParam("/?" + req.URL.RawQuery, "title"), {
+                        lower(ReplaceAll(#, " ", "_")) in [
+                          "special:createaccount",
+                          "служебная:создать_учётную_запись",
+                          "служебная:создать_пользователя",
+                          "служебная:зарегистрироваться",
+                          "special:userlogin/signup",
+                          "служебная:вход/signup",
+                          "служебная:userlogin/signup"
+                        ]
+                      }) ||
+                      any(ExtractQueryParam("/?" + req.URL.RawQuery, "type"), {
+                        lower(#) == "signup"
+                      }) ||
+                      lower(ReplaceAll(req.URL.Path, " ", "_")) in [
+                        "/special:createaccount",
+                        "/служебная:создать_учётную_запись",
+                        "/служебная:создать_пользователя",
+                        "/служебная:зарегистрироваться",
+                        "/special:userlogin/signup",
+                        "/служебная:вход/signup",
+                        "/служебная:userlogin/signup"
+                      ]
                     )
                   '';
                   apply = [
