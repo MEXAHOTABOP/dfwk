@@ -35,6 +35,7 @@ in {
         SyntaxHighlight_GeSHi = null;
         ReplaceText = null;
         Scribunto = null; 
+        Linter = null;
         #HTMLets = null; # deprecated
         #FancyBoxThumbs = null; # deprecated replaced with MultimediaViewer
 
