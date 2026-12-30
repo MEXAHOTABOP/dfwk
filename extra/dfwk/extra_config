@@ -138,3 +138,5 @@ $wgUmamiAnalyticsWebsiteId = "eb064117-268f-486b-846c-b2604c7b584d";
 $wgUmamiAnalyticsNamespaces = [ NS_MAIN, 3000, 3002, 3004 ];
 
 $wgAPIModules['createaccount'] = 'ApiDisabled';
+
+$wgParsoidSettings['linting'] = true;
